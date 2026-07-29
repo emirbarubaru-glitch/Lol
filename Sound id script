@@ -1,0 +1,344 @@
+-- Sound Player + Recent (Saved) + Hapus Satu-Satu
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local player = Players.LocalPlayer
+local pg = player:WaitForChild("PlayerGui")
+
+if pg:FindFirstChild("SoundPlayerGui") then
+	pg.SoundPlayerGui:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SoundPlayerGui"
+gui.ResetOnSpawn = false
+gui.Parent = pg
+
+-- Toggle
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0, 40, 0, 40)
+toggle.Position = UDim2.new(0, 15, 0.5, -20)
+toggle.BackgroundColor3 = Color3.fromRGB(0, 170, 90)
+toggle.Text = "♪"
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 18
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 10)
+
+-- Main
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 300, 0, 340)
+main.Position = UDim2.new(0.5, -150, 0.5, -170)
+main.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+main.BorderSizePixel = 0
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
+Instance.new("UIStroke", main).Color = Color3.fromRGB(50, 50, 60)
+
+-- Title Bar
+local bar = Instance.new("Frame", main)
+bar.Size = UDim2.new(1, 0, 0, 34)
+bar.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+bar.BorderSizePixel = 0
+Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 14)
+local fix = Instance.new("Frame", bar)
+fix.Size = UDim2.new(1, 0, 0, 12)
+fix.Position = UDim2.new(0, 0, 1, -12)
+fix.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+fix.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", bar)
+title.Size = UDim2.new(1, -40, 1, 0)
+title.Position = UDim2.new(0, 12, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Sound Player (by Azk💫)"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 15
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local close = Instance.new("TextButton", bar)
+close.Size = UDim2.new(0, 28, 0, 28)
+close.Position = UDim2.new(1, -32, 0.5, -14)
+close.BackgroundColor3 = Color3.fromRGB(50, 50, 58)
+close.Text = "✕"
+close.TextColor3 = Color3.new(1,1,1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 13
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
+
+-- Helpers
+local function makeLabel(parent, size, pos, text)
+	local l = Instance.new("TextLabel", parent)
+	l.Size, l.Position = size, pos
+	l.BackgroundTransparency = 1
+	l.Text, l.TextColor3 = text, Color3.fromRGB(155, 155, 165)
+	l.Font, l.TextSize = Enum.Font.Gotham, 12
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	return l
+end
+
+local function makeBox(parent, size, pos, text, ph)
+	local b = Instance.new("TextBox", parent)
+	b.Size, b.Position = size, pos
+	b.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.PlaceholderText = ph or ""
+	b.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
+	b.Font, b.TextSize = Enum.Font.Gotham, 13
+	b.ClearTextOnFocus = false
+	b.Text = text or ""
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	return b
+end
+
+-- Content
+makeLabel(main, UDim2.new(1, -24, 0, 16), UDim2.new(0, 12, 0, 42), "Audio ID")
+local idBox = makeBox(main, UDim2.new(1, -24, 0, 32), UDim2.new(0, 12, 0, 60), "", "Masukkan ID...")
+
+makeLabel(main, UDim2.new(0.5, -16, 0, 16), UDim2.new(0, 12, 0, 100), "Start Time")
+local timeBox = makeBox(main, UDim2.new(0.5, -16, 0, 30), UDim2.new(0, 12, 0, 118), "13")
+
+local volLabel = makeLabel(main, UDim2.new(0.5, -16, 0, 16), UDim2.new(0.5, 4, 0, 100), "Volume: 100%")
+local volFrame = Instance.new("Frame", main)
+volFrame.Size = UDim2.new(0.5, -16, 0, 30)
+volFrame.Position = UDim2.new(0.5, 4, 0, 118)
+volFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+Instance.new("UICorner", volFrame).CornerRadius = UDim.new(0, 8)
+
+local volDown = Instance.new("TextButton", volFrame)
+volDown.Size = UDim2.new(0, 38, 1, 0)
+volDown.BackgroundColor3 = Color3.fromRGB(48, 48, 55)
+volDown.Text = "−"
+volDown.TextColor3 = Color3.new(1,1,1)
+volDown.Font = Enum.Font.GothamBold
+volDown.TextSize = 16
+
+local volUp = Instance.new("TextButton", volFrame)
+volUp.Size = UDim2.new(0, 38, 1, 0)
+volUp.Position = UDim2.new(1, -38, 0, 0)
+volUp.BackgroundColor3 = Color3.fromRGB(48, 48, 55)
+volUp.Text = "+"
+volUp.TextColor3 = Color3.new(1,1,1)
+volUp.Font = Enum.Font.GothamBold
+volUp.TextSize = 15
+
+local loopBtn = Instance.new("TextButton", main)
+loopBtn.Size = UDim2.new(1, -24, 0, 30)
+loopBtn.Position = UDim2.new(0, 12, 0, 158)
+loopBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+loopBtn.Text = "Loop: OFF"
+loopBtn.TextColor3 = Color3.new(1,1,1)
+loopBtn.Font = Enum.Font.GothamMedium
+loopBtn.TextSize = 13
+Instance.new("UICorner", loopBtn).CornerRadius = UDim.new(0, 8)
+
+local playBtn = Instance.new("TextButton", main)
+playBtn.Size = UDim2.new(0.5, -16, 0, 36)
+playBtn.Position = UDim2.new(0, 12, 0, 198)
+playBtn.BackgroundColor3 = Color3.fromRGB(0, 160, 85)
+playBtn.Text = "▶ PLAY"
+playBtn.TextColor3 = Color3.new(1,1,1)
+playBtn.Font = Enum.Font.GothamBold
+playBtn.TextSize = 14
+Instance.new("UICorner", playBtn).CornerRadius = UDim.new(0, 8)
+
+local stopBtn = Instance.new("TextButton", main)
+stopBtn.Size = UDim2.new(0.5, -16, 0, 36)
+stopBtn.Position = UDim2.new(0.5, 4, 0, 198)
+stopBtn.BackgroundColor3 = Color3.fromRGB(195, 45, 45)
+stopBtn.Text = "■ STOP"
+stopBtn.TextColor3 = Color3.new(1,1,1)
+stopBtn.Font = Enum.Font.GothamBold
+stopBtn.TextSize = 14
+Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 8)
+
+-- Recent header + Clear All
+local recentLabel = makeLabel(main, UDim2.new(1, -80, 0, 16), UDim2.new(0, 12, 0, 242), "Recent Songs")
+local clearAll = Instance.new("TextButton", main)
+clearAll.Size = UDim2.new(0, 55, 0, 20)
+clearAll.Position = UDim2.new(1, -70, 0, 240)
+clearAll.BackgroundColor3 = Color3.fromRGB(60, 40, 40)
+clearAll.Text = "Clear"
+clearAll.TextColor3 = Color3.fromRGB(255, 150, 150)
+clearAll.Font = Enum.Font.Gotham
+clearAll.TextSize = 12
+Instance.new("UICorner", clearAll).CornerRadius = UDim.new(0, 6)
+
+local recentFrame = Instance.new("Frame", main)
+recentFrame.Size = UDim2.new(1, -24, 0, 70)
+recentFrame.Position = UDim2.new(0, 12, 0, 260)
+recentFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+recentFrame.BorderSizePixel = 0
+Instance.new("UICorner", recentFrame).CornerRadius = UDim.new(0, 8)
+
+local recentLayout = Instance.new("UIListLayout", recentFrame)
+recentLayout.FillDirection = Enum.FillDirection.Horizontal
+recentLayout.Padding = UDim.new(0, 6)
+recentLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+recentLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+Instance.new("UIPadding", recentFrame).PaddingLeft = UDim.new(0, 6)
+
+-- Sound
+local sound = Instance.new("Sound", workspace)
+sound.Name = "SoundPlayer"
+sound.Volume = 1
+
+local volume = 1
+local looping = false
+local recent = {}
+local FILE_NAME = "SoundPlayer_Recent.txt"
+
+-- Save / Load
+local function saveRecent()
+	pcall(function()
+		writefile(FILE_NAME, HttpService:JSONEncode(recent))
+	end)
+end
+
+local function loadRecent()
+	local success, data = pcall(function()
+		if isfile and isfile(FILE_NAME) then
+			return HttpService:JSONDecode(readfile(FILE_NAME))
+		end
+		return {}
+	end)
+	if success and type(data) == "table" then
+		recent = data
+	else
+		recent = {}
+	end
+end
+
+local function refreshRecent()
+	for _, child in pairs(recentFrame:GetChildren()) do
+		if child:IsA("TextButton") then child:Destroy() end
+	end
+
+	for i, id in ipairs(recent) do
+		local btn = Instance.new("TextButton", recentFrame)
+		btn.Size = UDim2.new(0, 52, 0, 52)
+		btn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+		btn.Text = tostring(i)
+		btn.TextColor3 = Color3.new(1,1,1)
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = 16
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+		-- Klik kiri = play
+		btn.MouseButton1Click:Connect(function()
+			idBox.Text = id
+			sound:Stop()
+			sound.SoundId = "rbxassetid://" .. id
+			sound.TimePosition = tonumber(timeBox.Text) or 0
+			sound.Volume = volume
+			sound.Looped = looping
+			sound:Play()
+		end)
+
+		-- Klik kanan = hapus satu
+		btn.MouseButton2Click:Connect(function()
+			table.remove(recent, i)
+			refreshRecent()
+			saveRecent()
+		end)
+	end
+end
+
+local function addRecent(id)
+	for i = #recent, 1, -1 do
+		if recent[i] == id then table.remove(recent, i) end
+	end
+	table.insert(recent, 1, id)
+	if #recent > 5 then table.remove(recent) end
+	refreshRecent()
+	saveRecent()
+end
+
+-- Clear All
+clearAll.MouseButton1Click:Connect(function()
+	recent = {}
+	refreshRecent()
+	saveRecent()
+end)
+
+-- Drag
+local dragging, dragStart, startPos = false
+bar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+	end
+end)
+bar.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- Toggle
+local function setVisible(state)
+	main.Visible = state
+	toggle.BackgroundColor3 = state and Color3.fromRGB(0, 170, 90) or Color3.fromRGB(55, 55, 65)
+end
+toggle.MouseButton1Click:Connect(function() setVisible(not main.Visible) end)
+close.MouseButton1Click:Connect(function() setVisible(false) end)
+
+-- Controls
+local function updateVolume()
+	volLabel.Text = "Volume: " .. math.floor(volume * 100) .. "%"
+	sound.Volume = volume
+end
+
+volDown.MouseButton1Click:Connect(function()
+	volume = math.clamp(volume - 0.1, 0, 1)
+	updateVolume()
+end)
+volUp.MouseButton1Click:Connect(function()
+	volume = math.clamp(volume + 0.1, 0, 1)
+	updateVolume()
+end)
+
+loopBtn.MouseButton1Click:Connect(function()
+	looping = not looping
+	sound.Looped = looping
+	if looping then
+		loopBtn.Text = "Loop: ON"
+		loopBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 75)
+	else
+		loopBtn.Text = "Loop: OFF"
+		loopBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+	end
+end)
+
+playBtn.MouseButton1Click:Connect(function()
+	local id = idBox.Text:match("%d+")
+	if not id then
+		idBox.PlaceholderText = "ID wajib diisi!"
+		return
+	end
+	sound:Stop()
+	sound.SoundId = "rbxassetid://" .. id
+	sound.TimePosition = tonumber(timeBox.Text) or 0
+	sound.Volume = volume
+	sound.Looped = looping
+	sound:Play()
+	addRecent(id)
+end)
+
+stopBtn.MouseButton1Click:Connect(function()
+	sound:Stop()
+end)
+
+-- Init
+loadRecent()
+refreshRecent()
+updateVolume()
+print("Sound Player siap! (Klik kanan Recent = hapus)")
